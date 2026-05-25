@@ -13,6 +13,8 @@
     #add-btn { padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
     #task-list { list-style: none; }
     #task-list li { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+    #error-msg { color: #c00; font-size: 0.875rem; margin-top: 0.25rem; }
+    [hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -40,8 +42,23 @@
       });
     }
 
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.removeAttribute('hidden');
+    }
+
+    function clearError() {
+      const el = document.getElementById('error-msg');
+      el.textContent = '';
+      el.setAttribute('hidden', '');
+    }
+
     function addTask(value) {
       const trimmed = value.trim();
+      if (!trimmed) { showError('Task cannot be blank'); return; }
+      if (trimmed.length > 200) { showError('Task must be 200 characters or fewer'); return; }
+      clearError();
       state.todos.unshift(trimmed);
       render();
       document.getElementById('task-input').value = '';
